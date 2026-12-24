@@ -1,0 +1,7 @@
+{
+    "name": "nguyenhuethuylinh/sachonline",
+    "description": "Bài tập PHP Sách Online",
+    "require": {
+        "phpmailer/phpmailer": "^7.0"
+    }
+}

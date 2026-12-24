@@ -1,0 +1,44 @@
+name: sachonline-lab5
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_PASSWORD: ${LAB5_POSTGRES_PASSWORD:?Chay bash docker/start.sh}
+      LAB5_DB_PASSWORD: ${LAB5_DB_PASSWORD:?Chay bash docker/start.sh}
+      LAB5_ADMIN_PASSWORD: ${LAB5_ADMIN_PASSWORD:?Chay bash docker/start.sh}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../:/lab:ro
+      - ./init-db.sh:/docker-entrypoint-initdb.d/01-lab.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "nguyenhuethuylinh_sachonline"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      PGHOST: db
+      PGPASSWORD: ${LAB5_DB_PASSWORD:?Chay bash docker/start.sh}
+    ports:
+      - "127.0.0.1:${LAB5_WEB_PORT:-8000}:8000"
+    volumes:
+      - book-images:/app/Images
+      - uploads:/app/Uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(str_contains((string) @file_get_contents('http://127.0.0.1:8000/NguyenHueThuyLinh_index.php'), 'SÁCH MỚI') ? 0 : 1);"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:
+  book-images:
+  uploads:

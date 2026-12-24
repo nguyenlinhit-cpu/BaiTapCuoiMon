@@ -1,0 +1,35 @@
+.chon-thanh-toan .lua-chon-thanh-toan {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.chon-thanh-toan .lua-chon-thanh-toan:has(input:checked) {
+    border-color: #337ab7;
+    background: #eff7ff;
+}
+
+.chon-thanh-toan .lua-chon-thanh-toan.chua-kha-dung {
+    cursor: not-allowed;
+}
+
+.chon-thanh-toan .lua-chon-thanh-toan input {
+    margin: 0;
+}
+
+.bieu-tuong-thanh-toan {
+    display: grid;
+    flex: 0 0 54px;
+    place-items: center;
+    color: #337ab7;
+    font-size: 21px;
+}
+
+.bieu-tuong-thanh-toan img { object-fit: contain; }
+.ten-thanh-toan small { display: block; }
