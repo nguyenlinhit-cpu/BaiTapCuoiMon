@@ -10,7 +10,7 @@ function cauHinhGmail(): array
 
 function taoMailGmail(string $smtpUser, string $smtpPassword): PHPMailer
 {
-    if (!$smtpUser || (!$smtpPassword && !getenv('BREVO_API_KEY'))) {
+    if (!$smtpUser || (!$smtpPassword && !(getenv('MAILJET_API_KEY') && getenv('MAILJET_SECRET_KEY')))) {
         throw new RuntimeException('Chưa cấu hình tài khoản SMTP để gửi mail.');
     }
 
@@ -46,67 +46,62 @@ function taoMailGmail(string $smtpUser, string $smtpPassword): PHPMailer
     return $mail;
 }
 
-function duLieuEmailBrevo(PHPMailer $mail): array
+function duLieuEmailMailjet(PHPMailer $mail): array
 {
     $mail->preSend();
     $data = [
-        'sender' => ['email' => $mail->From, 'name' => $mail->FromName ?: 'SachOnline'],
-        'to' => array_map(static fn($to) => ['email' => $to[0]], $mail->getToAddresses()),
-        'subject' => $mail->Subject,
-        'textContent' => $mail->AltBody ?: ($mail->ContentType === 'text/plain' ? $mail->Body : strip_tags($mail->Body)) ?: ' ',
+        'From' => ['Email' => $mail->From, 'Name' => $mail->FromName ?: 'SachOnline'],
+        'To' => array_map(static fn($to) => ['Email' => $to[0]], $mail->getToAddresses()),
+        'Subject' => $mail->Subject,
+        'TextPart' => $mail->AltBody ?: ($mail->ContentType === 'text/plain' ? $mail->Body : strip_tags($mail->Body)) ?: ' ',
     ];
     if ($mail->ContentType === 'text/html') {
-        $data['htmlContent'] = $mail->Body;
+        $data['HTMLPart'] = $mail->Body;
     }
     foreach ($mail->getAttachments() as $attachment) {
-        [$path, , $name, , , $isString, $disposition, $cid] = $attachment;
+        [$path, , $name, , $type, $isString, $disposition, $cid] = $attachment;
+        $content = $isString ? $path : file_get_contents($path);
+        if ($content === false) {
+            throw new RuntimeException('Không thể đọc file đính kèm email.');
+        }
+        $file = ['ContentType' => $type, 'Filename' => $name, 'Base64Content' => base64_encode($content)];
         if ($disposition === 'inline') {
-            // Brevo không hỗ trợ ảnh CID, dùng ảnh công khai của website.
-            $baseUrl = rtrim(getenv('RENDER_EXTERNAL_URL') ?: '', '/');
-            $imageRoot = realpath(dirname(__DIR__) . '/Images') . DIRECTORY_SEPARATOR;
-            $imagePath = realpath($path);
-            if (!filter_var($baseUrl, FILTER_VALIDATE_URL) || parse_url($baseUrl, PHP_URL_SCHEME) !== 'https'
-                || !$imagePath || !str_starts_with($imagePath, $imageRoot)) {
-                throw new RuntimeException('Chưa cấu hình địa chỉ HTTPS cho ảnh trong email.');
-            }
-            $url = $baseUrl . '/Images/' . implode('/', array_map('rawurlencode', explode('/', substr($imagePath, strlen($imageRoot)))));
-            $data['htmlContent'] = str_replace('cid:' . $cid, htmlspecialchars($url, ENT_QUOTES), $data['htmlContent']);
+            $file['ContentID'] = $cid;
+            $data['InlinedAttachments'][] = $file;
         } else {
-            $content = $isString ? $path : file_get_contents($path);
-            if ($content === false) {
-                throw new RuntimeException('Không thể đọc file đính kèm email.');
-            }
-            $data['attachment'][] = ['name' => $name, 'content' => base64_encode($content)];
+            $data['Attachments'][] = $file;
         }
     }
-    return $data;
+    return ['Messages' => [$data]];
 }
 
 function guiMail(PHPMailer $mail): bool
 {
-    $apiKey = getenv('BREVO_API_KEY') ?: '';
-    if ($apiKey === '') {
-        if (getenv('RENDER')) {
-            throw new RuntimeException('Chưa cấu hình BREVO_API_KEY để gửi email qua HTTPS.');
+    $apiKey = getenv('MAILJET_API_KEY') ?: '';
+    $secretKey = getenv('MAILJET_SECRET_KEY') ?: '';
+    if ($apiKey === '' || $secretKey === '') {
+        if ($apiKey !== '' || $secretKey !== '' || getenv('RENDER')) {
+            throw new RuntimeException('Chưa cấu hình đủ MAILJET_API_KEY và MAILJET_SECRET_KEY để gửi email qua HTTPS.');
         }
         return $mail->send();
     }
-    if (strpbrk($apiKey, "\r\n") !== false) {
+    if (strpbrk($apiKey . $secretKey, "\r\n") !== false) {
         throw new RuntimeException('API key email không hợp lệ.');
     }
+    $authorization = base64_encode($apiKey . ':' . $secretKey);
     $context = stream_context_create(['http' => [
         'method' => 'POST',
-        'header' => "Content-Type: application/json\r\nAccept: application/json\r\napi-key: $apiKey\r\n",
-        'content' => json_encode(duLieuEmailBrevo($mail), JSON_THROW_ON_ERROR),
+        'header' => "Content-Type: application/json\r\nAccept: application/json\r\nAuthorization: Basic $authorization\r\n",
+        'content' => json_encode(duLieuEmailMailjet($mail), JSON_THROW_ON_ERROR),
         'timeout' => 15,
         'ignore_errors' => true,
         'follow_location' => 0,
     ]]);
-    $response = @file_get_contents('https://api.brevo.com/v3/smtp/email', false, $context);
-    if ($response === false || !preg_match('/^HTTP\/\S+ 201\b/', $http_response_header[0] ?? '')
-        || empty(json_decode($response, true)['messageId'])) {
-        error_log('Brevo gửi email thất bại: ' . ($http_response_header[0] ?? 'không kết nối được'));
-        throw new RuntimeException('Chưa gửi được email. Vui lòng kiểm tra API key và người gửi đã xác minh trên Brevo.');
+    $response = @file_get_contents('https://api.mailjet.com/v3.1/send', false, $context);
+    if ($response === false || !preg_match('/^HTTP\/\S+ 200\b/', $http_response_header[0] ?? '')
+        || (json_decode($response, true)['Messages'][0]['Status'] ?? '') !== 'success') {
+        error_log('Mailjet gửi email thất bại: ' . ($http_response_header[0] ?? 'không kết nối được'));
+        throw new RuntimeException('Chưa gửi được email. Vui lòng kiểm tra hai API key và người gửi đã xác minh trên Mailjet.');
     }
     return true;
 }

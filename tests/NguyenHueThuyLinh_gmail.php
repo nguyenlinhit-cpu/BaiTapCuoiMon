@@ -6,7 +6,8 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../NguyenHueThuyLinh_includes/NguyenHueThuyLinh_Gmail.php';
 
-putenv('BREVO_API_KEY');
+putenv('MAILJET_API_KEY');
+putenv('MAILJET_SECRET_KEY');
 putenv('SMTP_USERNAME');
 [$defaultUser] = cauHinhGmail();
 assert(filter_var($defaultUser, FILTER_VALIDATE_EMAIL) !== false);
@@ -27,8 +28,8 @@ assert($mail->Mailer === 'smtp');
 assert($mail->Host === 'smtp.gmail.com' && $mail->Port === 587 && $mail->SMTPSecure === 'tls');
 assert($mail->SMTPAuth && $mail->From === 'sender@example.invalid' && $mail->CharSet === 'UTF-8');
 
-putenv('BREVO_API_KEY=test-api-key');
-putenv('RENDER_EXTERNAL_URL=https://books.example.invalid');
+putenv('MAILJET_API_KEY=test-api-key');
+putenv('MAILJET_SECRET_KEY=test-secret-key');
 $mail = taoMailGmail('sender@example.invalid', '');
 $mail->addAddress('buyer@example.invalid');
 $mail->Subject = 'Đơn hàng #1';
@@ -38,48 +39,55 @@ $mail->AltBody = 'Tổng tiền: 43.000 VNĐ';
 $mail->addEmbeddedImage(__DIR__ . '/../Images/Slider/02.jpg', 'book-image');
 $mail->addStringAttachment('Nội dung hóa đơn', 'hoadon.txt');
 $mail->addAttachment(__FILE__, 'kiemtra.txt');
-$data = duLieuEmailBrevo($mail);
-assert($data['sender']['email'] === 'sender@example.invalid');
-assert($data['to'] === [['email' => 'buyer@example.invalid']]);
-assert($data['subject'] === 'Đơn hàng #1');
-assert($data['textContent'] === 'Tổng tiền: 43.000 VNĐ');
-assert(str_contains($data['htmlContent'], 'https://books.example.invalid/Images/Slider/02.jpg'));
-assert(!str_contains($data['htmlContent'], 'cid:'));
-assert(count($data['attachment']) === 2);
-assert(base64_decode($data['attachment'][0]['content']) === 'Nội dung hóa đơn');
-assert(base64_decode($data['attachment'][1]['content']) === file_get_contents(__FILE__));
+$payload = duLieuEmailMailjet($mail);
+assert(count($payload['Messages']) === 1);
+$data = $payload['Messages'][0];
+assert($data['From']['Email'] === 'sender@example.invalid');
+assert($data['To'] === [['Email' => 'buyer@example.invalid']]);
+assert($data['Subject'] === 'Đơn hàng #1');
+assert($data['TextPart'] === 'Tổng tiền: 43.000 VNĐ');
+assert(str_contains($data['HTMLPart'], 'cid:book-image'));
+assert(count($data['InlinedAttachments']) === 1);
+assert($data['InlinedAttachments'][0]['ContentID'] === 'book-image');
+assert($data['InlinedAttachments'][0]['ContentType'] === 'image/jpeg');
+assert(base64_decode($data['InlinedAttachments'][0]['Base64Content']) === file_get_contents(__DIR__ . '/../Images/Slider/02.jpg'));
+assert(count($data['Attachments']) === 2);
+assert(base64_decode($data['Attachments'][0]['Base64Content']) === 'Nội dung hóa đơn');
+assert(base64_decode($data['Attachments'][1]['Base64Content']) === file_get_contents(__FILE__));
 
 $plain = taoMailGmail('sender@example.invalid', '');
 $plain->addAddress('buyer@example.invalid');
 $plain->Subject = 'Liên hệ';
 $plain->Body = 'Nội dung liên hệ';
-assert(duLieuEmailBrevo($plain)['textContent'] === 'Nội dung liên hệ');
-assert(!isset(duLieuEmailBrevo($plain)['htmlContent']));
+assert(duLieuEmailMailjet($plain)['Messages'][0]['TextPart'] === 'Nội dung liên hệ');
+assert(!isset(duLieuEmailMailjet($plain)['Messages'][0]['HTMLPart']));
 $plain->Body = '';
 $plain->AllowEmpty = true;
-assert(duLieuEmailBrevo($plain)['textContent'] === ' ');
+assert(duLieuEmailMailjet($plain)['Messages'][0]['TextPart'] === ' ');
 
-putenv('RENDER_EXTERNAL_URL=http://books.example.invalid');
+putenv('MAILJET_SECRET_KEY');
 try {
-    duLieuEmailBrevo($mail);
-    throw new LogicException('Accepted insecure image URL.');
+    guiMail($mail);
+    throw new LogicException('Accepted a missing Mailjet secret.');
 } catch (RuntimeException $error) {
-    assert(str_contains($error->getMessage(), 'HTTPS'));
+    assert(str_contains($error->getMessage(), 'MAILJET_SECRET_KEY'));
 }
-putenv("BREVO_API_KEY=invalid\r\nheader");
+putenv('MAILJET_SECRET_KEY=test-secret-key');
+putenv("MAILJET_API_KEY=invalid\r\nheader");
 try {
     guiMail($mail);
     throw new LogicException('Accepted an API key containing a newline.');
 } catch (RuntimeException $error) {
     assert($error->getMessage() === 'API key email không hợp lệ.');
 }
-putenv('BREVO_API_KEY');
+putenv('MAILJET_API_KEY');
+putenv('MAILJET_SECRET_KEY');
 putenv('RENDER=true');
 try {
     guiMail($mail);
     throw new LogicException('Attempted SMTP on Render without an API key.');
 } catch (RuntimeException $error) {
-    assert(str_contains($error->getMessage(), 'BREVO_API_KEY'));
+    assert(str_contains($error->getMessage(), 'MAILJET_API_KEY'));
 }
 putenv('RENDER');
 
