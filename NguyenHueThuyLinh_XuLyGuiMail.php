@@ -32,7 +32,7 @@ if ($attachmentError === UPLOAD_ERR_FORM_SIZE
 } elseif ($attachmentError !== UPLOAD_ERR_NO_FILE
     && ($attachmentError !== UPLOAD_ERR_OK || !is_uploaded_file($attachment['tmp_name']))) {
     $message = 'Không thể đọc file đính kèm. Vui lòng chọn lại file.';
-} elseif (!$smtpUser || !$smtpPassword) {
+} elseif (!$smtpUser || (!$smtpPassword && !getenv('BREVO_API_KEY'))) {
     $message = 'Chưa cấu hình tài khoản SMTP để gửi mail.';
 } elseif (strcasecmp($from, $smtpUser) !== 0) {
     $message = 'Địa chỉ người gửi phải trùng với tài khoản SMTP.';
@@ -46,7 +46,7 @@ if ($attachmentError === UPLOAD_ERR_FORM_SIZE
         if ($attachmentError === UPLOAD_ERR_OK) {
             $mail->addAttachment($attachment['tmp_name'], $attachment['name']);
         }
-        $mail->send();
+        guiMail($mail);
         $success = true;
         $message = 'Gửi mail thành công.';
     } catch (RuntimeException $error) {
