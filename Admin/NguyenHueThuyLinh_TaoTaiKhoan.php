@@ -9,7 +9,7 @@ require_once __DIR__ . '/NguyenHueThuyLinh_PhienAdmin.php';
 $tenDN = $argv[1] ?? '';
 $hoTen = trim($argv[2] ?? '');
 $matKhau = rtrim((string)fgets(STDIN), "\r\n");
-if (!preg_match('/\A[a-zA-Z0-9_.-]{1,15}\z/', $tenDN) || $hoTen === '' || mb_strlen($hoTen) > 50 || strlen($matKhau) < 8) {
+if (!preg_match('/\A[a-zA-Z0-9_.-]{1,30}\z/', $tenDN) || $hoTen === '' || mb_strlen($hoTen) > 50 || strlen($matKhau) < 8) {
     fwrite(STDERR, "Dùng php Admin/NguyenHueThuyLinh_TaoTaiKhoan.php <tên-đăng-nhập> '<họ tên>' và truyền mật khẩu dài ít nhất 8 ký tự qua stdin.\n");
     exit(1);
 }

@@ -38,7 +38,7 @@ ob_start();
     <input type="hidden" name="token" value="<?= adminH(tokenAdmin()) ?>">
     <div class="form-group">
         <label for="TenDN">Tên đăng nhập</label>
-        <input type="text" id="TenDN" name="TenDN" class="form-control" maxlength="15"
+        <input type="text" id="TenDN" name="TenDN" class="form-control" maxlength="30"
                autocomplete="username" required value="<?= adminH($tenDN) ?>">
     </div>
     <div class="form-group">
