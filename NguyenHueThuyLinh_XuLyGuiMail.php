@@ -19,6 +19,9 @@ $attachmentError = $attachment['error'] ?? UPLOAD_ERR_NO_FILE;
 $maxSize = 5000000;
 $success = false;
 
+
+
+
 if ($attachmentError === UPLOAD_ERR_FORM_SIZE
     || ($attachment['size'] ?? 0) > $maxSize
     || (!$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > $maxSize)) {
