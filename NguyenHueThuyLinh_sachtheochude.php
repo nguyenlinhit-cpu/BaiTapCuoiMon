@@ -17,7 +17,7 @@ if (!$chude) {
     echo "<h2 style='color:red;'>Không tìm thấy chủ đề.</h2>";
 } else {
     $result = pg_query_params($conn,
-        "SELECT MaSach, TenSach, AnhBia FROM Sach WHERE MaCD = $1 ORDER BY NgayCapNhat DESC NULLS LAST",
+        "SELECT MaSach, TenSach, AnhBia FROM Sach WHERE MaCD = $1 ORDER BY NgayCapNhat DESC NULLS LAST, MaSach DESC",
         [$id]);
 ?>
     <h2 class="text-center">Sách theo chủ đề: <?php echo htmlspecialchars($chude['tenchude']); ?></h2>

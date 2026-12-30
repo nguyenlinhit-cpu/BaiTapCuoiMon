@@ -18,3 +18,8 @@
 !ckfinder/
 !ckfinder/**
 **/.env*
+
+!realtime/
+!realtime/**
+realtime/node_modules/
+**/.env*

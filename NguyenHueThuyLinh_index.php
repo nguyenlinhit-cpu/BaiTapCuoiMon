@@ -8,7 +8,7 @@
 <?php
 require_once 'NguyenHueThuyLinh_includes/NguyenHueThuyLinh_dbConnect.php';
 // Lệnh SQL để lấy 6 cuốn sách mới nhất dựa trên trường NgayCapNhat
-$sql = "SELECT MaSach, TenSach, AnhBia FROM Sach ORDER BY NgayCapNhat DESC NULLS LAST LIMIT 6";
+$sql = "SELECT MaSach, TenSach, AnhBia FROM Sach ORDER BY NgayCapNhat DESC NULLS LAST, MaSach DESC LIMIT 6";
 $result = pg_query($conn, $sql);
 ?>
 

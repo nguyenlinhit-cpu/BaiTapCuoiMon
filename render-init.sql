@@ -1217,3 +1217,6 @@ SELECT setval(pg_get_serial_sequence('traloibl', 'matl'), COALESCE((SELECT MAX(m
 SELECT setval(pg_get_serial_sequence('trangtin', 'matt'), COALESCE((SELECT MAX(matt) FROM trangtin), 1), true);
 
 COMMIT;
+
+-- Push product changes to connected customer pages.
+\ir realtime/products.sql

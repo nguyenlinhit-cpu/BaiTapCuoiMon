@@ -17,7 +17,7 @@ if (!$nxb) {
     echo "<h2 style='color:red;'>Không tìm thấy nhà xuất bản.</h2>";
 } else {
     $result = pg_query_params($conn,
-        "SELECT MaSach, TenSach, AnhBia FROM Sach WHERE MaNXB = $1 ORDER BY NgayCapNhat DESC NULLS LAST",
+        "SELECT MaSach, TenSach, AnhBia FROM Sach WHERE MaNXB = $1 ORDER BY NgayCapNhat DESC NULLS LAST, MaSach DESC",
         [$id]);
 ?>
     <h2 class="text-center">Sách theo nhà xuất bản: <?php echo htmlspecialchars($nxb['tennxb']); ?></h2>

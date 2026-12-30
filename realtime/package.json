@@ -1,0 +1,12 @@
+{
+  "name": "sachonline-realtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "ws": "8.23.4"
+  }
+}

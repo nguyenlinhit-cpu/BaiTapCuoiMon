@@ -1,4 +1,9 @@
 <?php require_once __DIR__ . '/NguyenHueThuyLinh_DangNhapCookie.php'; ?>
+<?php
+$trangSanPham = basename($_SERVER['SCRIPT_NAME']);
+$danhSachSanPham = in_array($trangSanPham, ['NguyenHueThuyLinh_index.php', 'NguyenHueThuyLinh_sachtheochude.php', 'NguyenHueThuyLinh_sachtheonxb.php'], true);
+$capNhatSanPham = $danhSachSanPham || in_array($trangSanPham, ['NguyenHueThuyLinh_Search.php', 'NguyenHueThuyLinh_SearchPhanTrang.php', 'NguyenHueThuyLinh_Chitietsach.php'], true);
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -41,7 +46,7 @@
 
 <div class="container">
   <div class="row">
-    <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
+    <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12" data-live-products="categories">
 
       <?php include "NguyenHueThuyLinh_ChuDe.php" ?>
       <br>
@@ -50,8 +55,10 @@
     </div>
     <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12">
 
-      <?php if (!empty($_SESSION['thongbao'])) { echo '<div class="alert alert-success text-center">' . $_SESSION['thongbao'] . '</div>'; unset($_SESSION['thongbao']); } ?>
+      <?php if (empty($_SERVER['HTTP_X_PRODUCTS_REFRESH']) && !empty($_SESSION['thongbao'])) { echo '<div class="alert alert-success text-center">' . $_SESSION['thongbao'] . '</div>'; unset($_SESSION['thongbao']); } ?>
+      <?php if ($danhSachSanPham): ?><div data-live-products="catalog"><?php endif; ?>
       <?php echo $content; ?>
+      <?php if ($danhSachSanPham): ?></div><?php endif; ?>
 
     </div>
     <hr>
@@ -61,5 +68,8 @@
 <?php include "NguyenHueThuyLinh_BanNhieu.php" ?>
 <?php include "NguyenHueThuyLinh_footer.php" ?>
 
+<?php if ($capNhatSanPham): ?>
+<script src="js/products-live.js" defer></script>
+<?php endif; ?>
 </body>
 </html>

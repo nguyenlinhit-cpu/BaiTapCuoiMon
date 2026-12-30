@@ -75,6 +75,8 @@ ob_start();
     <button type="submit" class="btn btn-primary">Tìm kiếm</button>
 </form>
 
+<div data-live-products="search">
+
 <?php if (!$terms): ?>
     <h2 class="text-danger">Vui lòng nhập từ khóa cần tìm.</h2>
 <?php elseif (!$result): ?>
@@ -125,6 +127,7 @@ ob_start();
         </nav>
     <?php endif; ?>
 <?php endif; ?>
+</div>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/NguyenHueThuyLinh_includes/NguyenHueThuyLinh_Layout.php';

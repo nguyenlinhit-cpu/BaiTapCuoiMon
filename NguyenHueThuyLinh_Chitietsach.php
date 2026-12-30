@@ -173,11 +173,11 @@ $tomTatSao = $soDanhGia
 
 <?php if (!$book) {
     http_response_code(404);
-    echo "<h2 style='color:red;'>Không tìm thấy sách.</h2>";
+    echo '<div data-live-products="detail"><h2 class="text-danger">Không tìm thấy sách.</h2></div>';
 } else { ?>
 <div class="row text-center">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xs-12">
-        <div class="thumbnail">
+        <div class="thumbnail" data-live-products="detail">
             <h4 class="tensach"><?php echo htmlspecialchars($book['tensach']); ?></h4>
             <img src="Images/<?php echo htmlspecialchars($book['anhbia'] ?: '100X125.gif'); ?>" alt="<?php echo htmlspecialchars($book['tensach']); ?>">
             <div class="motasach">

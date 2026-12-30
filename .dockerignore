@@ -19,3 +19,8 @@
 !ckfinder/**
 **/.env*
 **/.~lock.*#
+
+!realtime/
+!realtime/**
+realtime/node_modules/
+**/.env*

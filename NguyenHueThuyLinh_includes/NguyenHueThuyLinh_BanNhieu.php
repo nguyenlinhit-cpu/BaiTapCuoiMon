@@ -46,7 +46,7 @@ $result = pg_query($conn, $sql);
     }
 </style>
 
-<div class="container">
+<div class="container" data-live-products="bestsellers">
 
 <h2 class="text-center" style="letter-spacing: 1px; margin-bottom: 15px;">SÁCH BÁN NHIỀU</h2>
 <hr>

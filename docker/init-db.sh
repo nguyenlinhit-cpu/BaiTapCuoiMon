@@ -23,3 +23,5 @@ COMMIT;
 SQL
 
 psql --username "$POSTGRES_USER" --dbname "$db" --file /lab/NguyenHueThuyLinh_DuLieuMauMoRong.sql
+
+psql --username "$POSTGRES_USER" --dbname "$db" --file /lab/realtime/products.sql
